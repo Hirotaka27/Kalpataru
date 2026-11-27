@@ -1,0 +1,69 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Alert from '../../components/Alert.astro';
+import { Settings } from '@lucide/astro';
+
+const { supabase } = Astro.locals;
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+
+const { data } = await supabase.from('konfigurasi').select('*');
+const config = Object.fromEntries(
+  (data ?? []).map((c: { key: string; value: string }) => [c.key, c.value ?? ''])
+);
+---
+
+<DashboardLayout title="Konfigurasi" active="konfigurasi" subtitle="Pengaturan identitas dan informasi Saka">
+  {ok && <Alert type="success" message={ok} />}
+  {error && <Alert type="error" message={error} />}
+
+  <div class="surface p-6">
+    <div class="flex items-center gap-3">
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
+        <Settings size={22} />
+      </span>
+      <div>
+        <h2 class="font-display text-lg font-semibold text-cream">Identitas Saka</h2>
+        <p class="text-xs text-muted">Informasi ini tampil pada halaman publik.</p>
+      </div>
+    </div>
+
+    <form method="POST" action="/api/konfigurasi" class="mt-6 grid gap-4 md:grid-cols-2">
+      <div>
+        <label class="label">Nama Saka</label>
+        <input name="nama_saka" class="field" value={config.nama_saka ?? ''} />
+      </div>
+      <div>
+        <label class="label">Tagline</label>
+        <input name="tagline" class="field" value={config.tagline ?? ''} />
+      </div>
+      <div class="md:col-span-2">
+        <label class="label">Deskripsi</label>
+        <textarea name="deskripsi" rows="3" class="field">{config.deskripsi ?? ''}</textarea>
+      </div>
+      <div>
+        <label class="label">Alamat</label>
+        <input name="alamat" class="field" value={config.alamat ?? ''} />
+      </div>
+      <div>
+        <label class="label">Kontak / Telepon</label>
+        <input name="kontak" class="field" value={config.kontak ?? ''} />
+      </div>
+      <div>
+        <label class="label">Email</label>
+        <input type="email" name="email" class="field" value={config.email ?? ''} />
+      </div>
+      <div>
+        <label class="label">Instagram</label>
+        <input name="instagram" class="field" value={config.instagram ?? ''} />
+      </div>
+      <div class="md:col-span-2">
+        <label class="label">URL Logo</label>
+        <input name="logo_url" class="field" value={config.logo_url ?? ''} />
+      </div>
+      <div class="md:col-span-2">
+        <button type="submit" class="btn-gold">Simpan Konfigurasi</button>
+      </div>
+    </form>
+  </div>
+</DashboardLayout>

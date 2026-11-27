@@ -1,0 +1,221 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { formatDate } from '../lib/utils';
+import type { Berita, Kegiatan } from '../lib/types';
+import { ArrowRight, CalendarDays, Leaf, MapPin, Users, Sparkles, Newspaper } from '@lucide/astro';
+
+const supabase = Astro.locals.supabase;
+
+const [{ data: beritaData }, { data: kegiatanData }, { data: configData }] = await Promise.all([
+  supabase
+    .from('berita')
+    .select('*')
+    .eq('is_published', true)
+    .order('published_at', { ascending: false })
+    .limit(3),
+  supabase
+    .from('kegiatan')
+    .select('*')
+    .neq('status', 'Selesai')
+    .order('tanggal_mulai', { ascending: true })
+    .limit(3),
+  supabase.from('konfigurasi').select('*'),
+]);
+
+const berita = (beritaData as Berita[] | null) ?? [];
+const kegiatan = (kegiatanData as Kegiatan[] | null) ?? [];
+const config = Object.fromEntries((configData ?? []).map((c: { key: string; value: string }) => [c.key, c.value]));
+
+const tagline = config.tagline || 'Berkarya untuk Bumi, Berbakti untuk Negeri';
+const deskripsi = config.deskripsi || 'Saka Kalpataru adalah Satuan Karya Pramuka yang bergerak di bidang lingkungan hidup dan kehutanan.';
+---
+
+<Layout transparent>
+  <section class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/10 blur-3xl"></div>
+      <div class="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-soft/40 blur-3xl"></div>
+    </div>
+
+    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs uppercase tracking-[0.2em] text-gold-light">
+          <Sparkles size={14} /> Pramuka Saka Kalpataru
+        </span>
+        <h1 class="mt-6 font-display text-5xl font-semibold leading-[1.05] text-cream md:text-6xl">
+          {tagline.split(',')[0]},
+          <span class="block text-gold">{tagline.split(',')[1] ?? 'Berbakti untuk Negeri'}</span>
+        </h1>
+        <p class="mt-6 max-w-lg text-base leading-relaxed text-cream/70">{deskripsi}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/kegiatan" class="btn-gold">
+            Lihat Kegiatan <ArrowRight size={18} />
+          </a>
+          <a href="/berita" class="btn-ghost">Baca Berita</a>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="surface relative overflow-hidden p-8">
+          <div class="absolute right-0 top-0 h-32 w-32 rounded-bl-full bg-gold/10"></div>
+          <div class="flex items-center gap-3">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold">
+              <Leaf size={24} />
+            </span>
+            <div>
+              <p class="font-display text-2xl font-semibold text-cream">Saka Kalpataru</p>
+              <p class="text-xs uppercase tracking-[0.2em] text-gold/70">Satuan Karya Pramuka</p>
+            </div>
+          </div>
+          <div class="gold-rule my-6"></div>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="rounded-xl border border-gold/10 bg-brand/40 p-4">
+              <p class="font-display text-2xl text-gold">4</p>
+              <p class="mt-1 text-cream/60">Golongan Pramuka</p>
+            </div>
+            <div class="rounded-xl border border-gold/10 bg-brand/40 p-4">
+              <p class="font-display text-2xl text-gold">Lingkungan</p>
+              <p class="mt-1 text-cream/60">Bidang Bakti</p>
+            </div>
+          </div>
+          <p class="mt-6 text-xs leading-relaxed text-muted">
+            Membentuk generasi muda yang peduli, tanggap, dan bertanggung jawab terhadap kelestarian
+            alam Indonesia.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tentang" class="mx-auto max-w-6xl px-5 py-16">
+    <div class="grid gap-6 md:grid-cols-3">
+      <div class="surface p-6">
+        <Users size={26} class="text-gold" />
+        <h3 class="mt-4 font-display text-xl font-semibold text-cream">Keanggotaan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-cream/60">
+          Wadah pembinaan anggota Pramuka dari berbagai golongan untuk tumbuh bersama.
+        </p>
+      </div>
+      <div class="surface p-6">
+        <Leaf size={26} class="text-gold" />
+        <h3 class="mt-4 font-display text-xl font-semibold text-cream">Peduli Lingkungan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-cream/60">
+          Kegiatan konservasi, penghijauan, dan edukasi lingkungan hidup.
+        </p>
+      </div>
+      <div class="surface p-6">
+        <Sparkles size={26} class="text-gold" />
+        <h3 class="mt-4 font-display text-xl font-semibold text-cream">Prestasi</h3>
+        <p class="mt-2 text-sm leading-relaxed text-cream/60">
+          Sistem poin dan penghargaan untuk mendorong keaktifan serta prestasi anggota.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-10">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gold/80">Informasi</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-cream">Berita Terbaru</h2>
+      </div>
+      <a href="/berita" class="hidden text-sm text-gold hover:text-gold-light sm:inline-flex items-center gap-1">
+        Semua berita <ArrowRight size={16} />
+      </a>
+    </div>
+
+    {
+      berita.length === 0 ? (
+        <div class="surface mt-6 flex items-center gap-3 p-6 text-sm text-muted">
+          <Newspaper size={20} class="text-gold/60" /> Belum ada berita yang dipublikasikan.
+        </div>
+      ) : (
+        <div class="mt-6 grid gap-5 md:grid-cols-3">
+          {berita.map((item) => (
+            <a
+              href={`/berita/${item.slug}`}
+              class="group surface overflow-hidden transition-transform hover:-translate-y-1"
+            >
+              <div class="h-36 w-full bg-brand-soft/40">
+                {item.cover_url && (
+                  <img src={item.cover_url} alt={item.judul} class="h-full w-full object-cover" />
+                )}
+              </div>
+              <div class="p-5">
+                <p class="text-xs text-gold/70">{formatDate(item.published_at ?? item.created_at)}</p>
+                <h3 class="mt-2 font-display text-lg font-semibold leading-snug text-cream group-hover:text-gold">
+                  {item.judul}
+                </h3>
+                <p class="mt-2 line-clamp-2 text-sm text-cream/60">{item.ringkasan ?? ''}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-10">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-gold/80">Agenda</p>
+        <h2 class="mt-2 font-display text-3xl font-semibold text-cream">Kegiatan Mendatang</h2>
+      </div>
+      <a href="/kegiatan" class="hidden text-sm text-gold hover:text-gold-light sm:inline-flex items-center gap-1">
+        Semua kegiatan <ArrowRight size={16} />
+      </a>
+    </div>
+
+    {
+      kegiatan.length === 0 ? (
+        <div class="surface mt-6 flex items-center gap-3 p-6 text-sm text-muted">
+          <CalendarDays size={20} class="text-gold/60" /> Belum ada agenda kegiatan.
+        </div>
+      ) : (
+        <div class="mt-6 space-y-3">
+          {kegiatan.map((item) => (
+            <div class="surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-start gap-4">
+                <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-gold/10 text-gold">
+                  <span class="font-display text-xl font-semibold leading-none">
+                    {item.tanggal_mulai ? new Date(item.tanggal_mulai).getDate() : '—'}
+                  </span>
+                  <span class="text-[10px] uppercase tracking-wide">
+                    {item.tanggal_mulai
+                      ? new Date(item.tanggal_mulai).toLocaleDateString('id-ID', { month: 'short' })
+                      : ''}
+                  </span>
+                </div>
+                <div>
+                  <h3 class="font-display text-lg font-semibold text-cream">{item.nama}</h3>
+                  <p class="mt-1 flex items-center gap-1 text-sm text-cream/60">
+                    <MapPin size={14} class="text-gold/60" /> {item.lokasi ?? 'Lokasi menyusul'}
+                  </p>
+                </div>
+              </div>
+              <span class="self-start rounded-full border border-gold/30 px-3 py-1 text-xs text-gold-light sm:self-center">
+                {item.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-16">
+    <div class="surface relative overflow-hidden p-10 text-center">
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-gold/10 via-transparent to-gold/10"></div>
+      <div class="relative">
+        <h2 class="font-display text-3xl font-semibold text-cream">Sudah menjadi anggota?</h2>
+        <p class="mx-auto mt-3 max-w-lg text-sm text-cream/60">
+          Masuk ke panel anggota untuk melihat data keanggotaan, poin, keaktifan, dan penghargaan
+          Anda.
+        </p>
+        <a href="/login" class="btn-gold mt-6">
+          Masuk Panel Anggota <ArrowRight size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

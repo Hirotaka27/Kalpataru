@@ -1,0 +1,168 @@
+---
+import '../styles/global.css';
+import { Menu, ShieldCheck } from '@lucide/astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  transparent?: boolean;
+}
+
+const {
+  title = 'Saka Kalpataru',
+  description = 'Saka Kalpataru — Satuan Karya Pramuka bidang lingkungan hidup dan kehutanan.',
+  transparent = false,
+} = Astro.props;
+
+const path = Astro.url.pathname;
+const user = Astro.locals.user;
+
+const nav = [
+  { href: '/', label: 'Beranda' },
+  { href: '/berita', label: 'Berita' },
+  { href: '/kegiatan', label: 'Kegiatan' },
+  { href: '/#tentang', label: 'Tentang' },
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header
+      class:list={[
+        'sticky top-0 z-40 border-b border-gold/10 backdrop-blur-md',
+        transparent ? 'bg-brand/40' : 'bg-brand/85',
+      ]}
+    >
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-brand-light text-gold"
+          >
+            <ShieldCheck size={20} />
+          </span>
+          <span class="leading-tight">
+            <span class="block font-display text-lg font-semibold tracking-wide text-cream">
+              Saka Kalpataru
+            </span>
+            <span class="block text-[11px] uppercase tracking-[0.2em] text-gold/80">
+              Pramuka Peduli Lingkungan
+            </span>
+          </span>
+        </a>
+
+        <nav class="hidden items-center gap-1 md:flex">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'rounded-lg px-3 py-2 text-sm transition-colors',
+                  path === item.href
+                    ? 'text-gold'
+                    : 'text-cream/75 hover:bg-white/5 hover:text-cream',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="hidden items-center gap-3 md:flex">
+          {
+            user ? (
+              <a href="/dashboard" class="btn-gold text-sm">
+                Dashboard
+              </a>
+            ) : (
+              <a href="/login" class="btn-ghost text-sm">
+                Masuk
+              </a>
+            )
+          }
+        </div>
+
+        <button
+          id="nav-toggle"
+          class="rounded-lg border border-gold/20 p-2 text-cream md:hidden"
+          aria-label="Buka menu"
+        >
+          <Menu size={20} />
+        </button>
+      </div>
+
+      <div id="mobile-nav" class="hidden border-t border-gold/10 bg-brand px-5 py-3 md:hidden">
+        <nav class="flex flex-col gap-1">
+          {
+            nav.map((item) => (
+              <a href={item.href} class="rounded-lg px-3 py-2 text-sm text-cream/80 hover:bg-white/5">
+                {item.label}
+              </a>
+            ))
+          }
+          <a href={user ? '/dashboard' : '/login'} class="btn-gold mt-2 text-sm">
+            {user ? 'Dashboard' : 'Masuk'}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-gold/10 bg-brand-mid/40">
+      <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
+        <div>
+          <p class="font-display text-xl font-semibold text-cream">Saka Kalpataru</p>
+          <p class="mt-2 max-w-xs text-sm leading-relaxed text-muted">
+            Berkarya untuk Bumi, Berbakti untuk Negeri. Wadah pengembangan kepramukaan di bidang
+            lingkungan hidup dan kehutanan.
+          </p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold/80">Navigasi</p>
+          <ul class="mt-3 space-y-2 text-sm text-cream/75">
+            <li><a href="/" class="hover:text-gold">Beranda</a></li>
+            <li><a href="/berita" class="hover:text-gold">Berita</a></li>
+            <li><a href="/kegiatan" class="hover:text-gold">Kegiatan</a></li>
+            <li><a href="/login" class="hover:text-gold">Login Anggota</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold/80">Kontak</p>
+          <ul class="mt-3 space-y-2 text-sm text-cream/75">
+            <li>Jl. Contoh No. 1, Indonesia</li>
+            <li>info@sakakalpataru.id</li>
+            <li>0812-0000-0000</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-gold/10 py-5 text-center text-xs text-muted">
+        © {new Date().getFullYear()} Saka Kalpataru. Seluruh hak cipta dilindungi.
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById('nav-toggle');
+      const mobile = document.getElementById('mobile-nav');
+      toggle?.addEventListener('click', () => mobile?.classList.toggle('hidden'));
+    </script>
+  </body>
+</html>

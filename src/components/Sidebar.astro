@@ -1,0 +1,102 @@
+---
+import {
+  LayoutDashboard,
+  Newspaper,
+  Users,
+  CalendarDays,
+  ClipboardCheck,
+  Star,
+  Trophy,
+  ChartBar,
+  Settings,
+  LogOut,
+  ShieldCheck,
+} from '@lucide/astro';
+
+interface Props {
+  active: string;
+}
+
+const { active } = Astro.props;
+
+const items = [
+  { key: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { key: 'berita', label: 'Berita', href: '/dashboard/berita', icon: Newspaper },
+  { key: 'anggota', label: 'Anggota', href: '/dashboard/anggota', icon: Users },
+  { key: 'jadwal', label: 'Jadwal', href: '/dashboard/jadwal', icon: CalendarDays },
+  { key: 'keaktifan', label: 'Keaktifan', href: '/dashboard/keaktifan', icon: ClipboardCheck },
+  { key: 'poin', label: 'Poin', href: '/dashboard/poin', icon: Star },
+  { key: 'penghargaan', label: 'Penghargaan', href: '/dashboard/penghargaan', icon: Trophy },
+  { key: 'laporan', label: 'Laporan', href: '/dashboard/laporan', icon: ChartBar },
+  { key: 'konfigurasi', label: 'Konfigurasi', href: '/dashboard/konfigurasi', icon: Settings },
+];
+
+const profile = Astro.locals.profile;
+---
+
+<aside
+  id="sidebar"
+  class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-gold/12 bg-brand-mid transition-transform duration-200 lg:translate-x-0"
+>
+  <div class="flex items-center gap-3 border-b border-gold/12 px-5 py-5">
+    <span
+      class="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-brand text-gold"
+    >
+      <ShieldCheck size={20} />
+    </span>
+    <span class="leading-tight">
+      <span class="block font-display text-lg font-semibold text-cream">Kalpataru</span>
+      <span class="block text-[10px] uppercase tracking-[0.2em] text-gold/70">Panel Anggota</span>
+    </span>
+  </div>
+
+  <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+    {
+      items.map((item) => {
+        const Icon = item.icon;
+        const isActive = active === item.key;
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'group flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm transition-colors',
+              isActive
+                ? 'border-gold bg-brand-soft/70 text-gold'
+                : 'border-transparent text-cream/75 hover:bg-white/5 hover:text-cream',
+            ]}
+          >
+            <Icon size={18} class={isActive ? 'text-gold' : 'text-cream/60 group-hover:text-cream'} />
+            <span>{item.label}</span>
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <div class="border-t border-gold/12 px-3 py-4">
+    <div class="mb-3 flex items-center gap-3 px-2">
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-gold"
+      >
+        {profile?.nama?.slice(0, 2).toUpperCase() ?? 'SK'}
+      </span>
+      <span class="min-w-0 leading-tight">
+        <span class="block truncate text-sm text-cream">{profile?.nama ?? 'Pengguna'}</span>
+        <span class="block text-[11px] uppercase tracking-wide text-gold/70">
+          {profile?.role ?? 'anggota'}
+        </span>
+      </span>
+    </div>
+    <form method="POST" action="/api/auth/logout">
+      <button
+        type="submit"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-cream/75 transition-colors hover:bg-danger/15 hover:text-danger"
+      >
+        <LogOut size={18} />
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden"></div>

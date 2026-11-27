@@ -1,0 +1,57 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { formatDate } from '../../lib/utils';
+import type { Berita } from '../../lib/types';
+import { ArrowLeft } from '@lucide/astro';
+
+const { slug } = Astro.params;
+
+const { data } = await Astro.locals.supabase
+  .from('berita')
+  .select('*')
+  .eq('slug', slug)
+  .eq('is_published', true)
+  .maybeSingle();
+
+const berita = data as Berita | null;
+
+if (!berita) {
+  return Astro.redirect('/berita');
+}
+
+const paragraphs = (berita.konten ?? '').split(/\n{2,}/).filter(Boolean);
+---
+
+<Layout title={`${berita.judul} · Saka Kalpataru`} description={berita.ringkasan ?? undefined}>
+  <article class="mx-auto max-w-3xl px-5 py-16">
+    <a href="/berita" class="inline-flex items-center gap-2 text-sm text-gold hover:text-gold-light">
+      <ArrowLeft size={16} /> Kembali ke berita
+    </a>
+
+    <p class="mt-8 text-xs uppercase tracking-[0.2em] text-gold/80">
+      {formatDate(berita.published_at ?? berita.created_at)} · {berita.penulis ?? 'Admin'}
+    </p>
+    <h1 class="mt-3 font-display text-4xl font-semibold leading-tight text-cream">{berita.judul}</h1>
+    {berita.ringkasan && <p class="mt-4 text-lg text-cream/70">{berita.ringkasan}</p>}
+
+    <div class="gold-rule my-8"></div>
+
+    {
+      berita.cover_url && (
+        <img
+          src={berita.cover_url}
+          alt={berita.judul}
+          class="mb-8 w-full rounded-2xl border border-gold/10 object-cover"
+        />
+      )
+    }
+
+    <div class="space-y-4 text-[15px] leading-relaxed text-cream/80">
+      {paragraphs.length > 0 ? (
+        paragraphs.map((p) => <p>{p}</p>)
+      ) : (
+        <p class="text-muted">Konten berita belum tersedia.</p>
+      )}
+    </div>
+  </article>
+</Layout>

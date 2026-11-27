@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import { ShieldCheck, Leaf, ArrowLeft } from '@lucide/astro';
+
+const error = Astro.url.searchParams.get('error');
+const redirect = Astro.url.searchParams.get('redirect') ?? '/dashboard';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Masuk · Saka Kalpataru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-brand">
+    <div class="grid min-h-screen lg:grid-cols-2">
+      <div class="relative hidden flex-col justify-between overflow-hidden bg-brand-mid p-12 lg:flex">
+        <div class="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-gold/10 blur-3xl"></div>
+        <a href="/" class="relative flex items-center gap-3 text-cream">
+          <span class="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold">
+            <ShieldCheck size={20} />
+          </span>
+          <span class="font-display text-lg font-semibold">Saka Kalpataru</span>
+        </a>
+        <div class="relative">
+          <Leaf size={40} class="text-gold" />
+          <h1 class="mt-6 font-display text-4xl font-semibold leading-tight text-cream">
+            Berkarya untuk Bumi,<br /><span class="text-gold">Berbakti untuk Negeri.</span>
+          </h1>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-cream/60">
+            Panel anggota Saka Kalpataru. Kelola data keanggotaan, keaktifan, poin, dan penghargaan
+            dalam satu tempat.
+          </p>
+        </div>
+        <p class="relative text-xs text-muted">© {new Date().getFullYear()} Saka Kalpataru</p>
+      </div>
+
+      <div class="flex items-center justify-center px-5 py-12">
+        <div class="w-full max-w-sm">
+          <a href="/" class="mb-8 inline-flex items-center gap-2 text-sm text-cream/60 hover:text-gold lg:hidden">
+            <ArrowLeft size={16} /> Kembali ke beranda
+          </a>
+          <h2 class="font-display text-3xl font-semibold text-cream">Masuk Panel</h2>
+          <p class="mt-2 text-sm text-cream/60">Gunakan email dan password akun Anda.</p>
+
+          {
+            error && (
+              <div class="mt-5 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+                {decodeURIComponent(error)}
+              </div>
+            )
+          }
+
+          <form method="POST" action="/api/auth/login" class="mt-6 space-y-4">
+            <input type="hidden" name="redirect" value={redirect} />
+            <div>
+              <label class="label" for="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                class="field"
+                placeholder="nama@email.com"
+              />
+            </div>
+            <div>
+              <label class="label" for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                class="field"
+                placeholder="••••••••"
+              />
+            </div>
+            <button type="submit" class="btn-gold w-full">Masuk</button>
+          </form>
+
+          <p class="mt-6 text-center text-xs text-muted">
+            Belum punya akun? Hubungi pengurus untuk pendaftaran.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

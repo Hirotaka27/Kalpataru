@@ -1,0 +1,23 @@
+---
+interface Props {
+  label: string;
+  value: string | number;
+  hint?: string;
+  icon: any;
+}
+
+const { label, value, hint, icon: Icon } = Astro.props;
+---
+
+<div class="surface p-5">
+  <div class="flex items-start justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-[0.15em] text-muted">{label}</p>
+      <p class="mt-2 font-display text-3xl font-semibold text-cream">{value}</p>
+      {hint && <p class="mt-1 text-xs text-gold/70">{hint}</p>}
+    </div>
+    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft/60 text-gold">
+      <Icon size={22} />
+    </span>
+  </div>
+</div>

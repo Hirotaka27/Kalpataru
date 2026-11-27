@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { formatDateTime } from '../lib/utils';
+import type { Kegiatan } from '../lib/types';
+import { CalendarDays, MapPin } from '@lucide/astro';
+
+const { data } = await Astro.locals.supabase
+  .from('kegiatan')
+  .select('*')
+  .order('tanggal_mulai', { ascending: true });
+
+const kegiatan = (data as Kegiatan[] | null) ?? [];
+---
+
+<Layout title="Kegiatan · Saka Kalpataru">
+  <section class="mx-auto max-w-6xl px-5 py-16">
+    <p class="text-xs uppercase tracking-[0.25em] text-gold/80">Agenda</p>
+    <h1 class="mt-3 font-display text-4xl font-semibold text-cream">Jadwal Kegiatan</h1>
+    <p class="mt-3 max-w-xl text-sm text-cream/60">
+      Ikuti agenda kegiatan Saka Kalpataru dan jadilah bagian dari gerakan peduli lingkungan.
+    </p>
+
+    {
+      kegiatan.length === 0 ? (
+        <div class="surface mt-10 flex items-center gap-3 p-8 text-sm text-muted">
+          <CalendarDays size={20} class="text-gold/60" /> Belum ada agenda kegiatan.
+        </div>
+      ) : (
+        <div class="mt-10 space-y-4">
+          {kegiatan.map((item) => (
+            <div class="surface flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
+              <div class="flex items-start gap-5">
+                <div class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gold/10 text-gold">
+                  <span class="font-display text-2xl font-semibold leading-none">
+                    {item.tanggal_mulai ? new Date(item.tanggal_mulai).getDate() : '—'}
+                  </span>
+                  <span class="text-[10px] uppercase tracking-wide">
+                    {item.tanggal_mulai
+                      ? new Date(item.tanggal_mulai).toLocaleDateString('id-ID', { month: 'short' })
+                      : ''}
+                  </span>
+                </div>
+                <div>
+                  <h2 class="font-display text-xl font-semibold text-cream">{item.nama}</h2>
+                  {item.deskripsi && <p class="mt-1 max-w-xl text-sm text-cream/60">{item.deskripsi}</p>}
+                  <div class="mt-3 flex flex-wrap gap-4 text-xs text-cream/60">
+                    <span class="inline-flex items-center gap-1">
+                      <CalendarDays size={14} class="text-gold/60" /> {formatDateTime(item.tanggal_mulai)}
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                      <MapPin size={14} class="text-gold/60" /> {item.lokasi ?? 'Lokasi menyusul'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <span class="self-start rounded-full border border-gold/30 px-3 py-1 text-xs text-gold-light md:self-center">
+                {item.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </section>
+</Layout>

@@ -1,0 +1,221 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import StatCard from '../../components/StatCard.astro';
+import { formatDate } from '../../lib/utils';
+import type { Anggota, Kegiatan, Penghargaan, Poin } from '../../lib/types';
+import {
+  Users,
+  CalendarDays,
+  Star,
+  Trophy,
+  Newspaper,
+  ClipboardCheck,
+  ArrowRight,
+  CircleCheck,
+} from '@lucide/astro';
+
+const { profile, supabase } = Astro.locals;
+const isAdmin = profile?.role === 'admin';
+
+let stats = { anggota: 0, kegiatan: 0, poin: 0, penghargaan: 0 };
+let recentKegiatan: Kegiatan[] = [];
+let recentAnggota: Anggota[] = [];
+let myAnggota: Anggota | null = null;
+let myPoin = 0;
+let myHadir = 0;
+let myPenghargaan: Penghargaan[] = [];
+
+if (isAdmin) {
+  const [
+    { count: anggotaCount },
+    { count: kegiatanCount },
+    { data: poinData },
+    { count: penghargaanCount },
+    { data: kegiatanData },
+    { data: anggotaData },
+  ] = await Promise.all([
+    supabase.from('anggota').select('*', { count: 'exact', head: true }),
+    supabase.from('kegiatan').select('*', { count: 'exact', head: true }),
+    supabase.from('poin').select('jumlah'),
+    supabase.from('penghargaan').select('*', { count: 'exact', head: true }),
+    supabase.from('kegiatan').select('*').order('tanggal_mulai', { ascending: false }).limit(5),
+    supabase.from('anggota').select('*').order('created_at', { ascending: false }).limit(5),
+  ]);
+  stats = {
+    anggota: anggotaCount ?? 0,
+    kegiatan: kegiatanCount ?? 0,
+    poin: (poinData as Pick<Poin, 'jumlah'>[] | null)?.reduce((sum, p) => sum + p.jumlah, 0) ?? 0,
+    penghargaan: penghargaanCount ?? 0,
+  };
+  recentKegiatan = (kegiatanData as Kegiatan[] | null) ?? [];
+  recentAnggota = (anggotaData as Anggota[] | null) ?? [];
+} else {
+  const { data } = await supabase
+    .from('anggota')
+    .select('*')
+    .eq('user_id', profile?.id ?? '')
+    .maybeSingle();
+  myAnggota = data as Anggota | null;
+
+  if (myAnggota) {
+    const [{ data: poinData }, { data: keaktifanData }, { data: penghargaanData }] =
+      await Promise.all([
+        supabase.from('poin').select('jumlah').eq('anggota_id', myAnggota.id),
+        supabase.from('keaktifan').select('status_hadir').eq('anggota_id', myAnggota.id),
+        supabase
+          .from('penghargaan')
+          .select('*')
+          .eq('anggota_id', myAnggota.id)
+          .order('tanggal', { ascending: false }),
+      ]);
+    myPoin = (poinData as Pick<Poin, 'jumlah'>[] | null)?.reduce((s, p) => s + p.jumlah, 0) ?? 0;
+    myHadir =
+      (keaktifanData as { status_hadir: string }[] | null)?.filter((k) => k.status_hadir === 'Hadir')
+        .length ?? 0;
+    myPenghargaan = (penghargaanData as Penghargaan[] | null) ?? [];
+  }
+}
+---
+
+<DashboardLayout title="Dashboard" active="dashboard" subtitle="Ringkasan aktivitas Saka Kalpataru">
+  {
+    isAdmin ? (
+      <>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Total Anggota" value={stats.anggota} icon={Users} hint="terdaftar" />
+          <StatCard label="Kegiatan" value={stats.kegiatan} icon={CalendarDays} hint="agenda" />
+          <StatCard label="Total Poin" value={stats.poin} icon={Star} hint="seluruh anggota" />
+          <StatCard label="Penghargaan" value={stats.penghargaan} icon={Trophy} hint="diberikan" />
+        </div>
+
+        <div class="mt-6 grid gap-5 lg:grid-cols-2">
+          <div class="surface p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-semibold text-cream">Kegiatan Terbaru</h2>
+              <a href="/dashboard/jadwal" class="text-xs text-gold hover:text-gold-light">
+                Kelola jadwal
+              </a>
+            </div>
+            <div class="mt-4 space-y-3">
+              {recentKegiatan.length === 0 && <p class="text-sm text-muted">Belum ada kegiatan.</p>}
+              {recentKegiatan.map((k) => (
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-gold/10 bg-brand/30 px-3 py-2.5">
+                  <div>
+                    <p class="text-sm text-cream">{k.nama}</p>
+                    <p class="text-xs text-muted">{formatDate(k.tanggal_mulai)}</p>
+                  </div>
+                  <span class="rounded-full border border-gold/25 px-2.5 py-0.5 text-[11px] text-gold-light">
+                    {k.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="surface p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-semibold text-cream">Anggota Terbaru</h2>
+              <a href="/dashboard/anggota" class="text-xs text-gold hover:text-gold-light">
+                Kelola anggota
+              </a>
+            </div>
+            <div class="mt-4 space-y-3">
+              {recentAnggota.length === 0 && <p class="text-sm text-muted">Belum ada anggota.</p>}
+              {recentAnggota.map((a) => (
+                <div class="flex items-center gap-3 rounded-lg border border-gold/10 bg-brand/30 px-3 py-2.5">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-[11px] font-semibold text-gold">
+                    {a.nama_lengkap.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="truncate text-sm text-cream">{a.nama_lengkap}</p>
+                    <p class="text-xs text-muted">{a.golongan ?? '-'} · {a.pangkalan ?? '-'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="/dashboard/anggota" class="surface flex items-center gap-3 p-4 transition-colors hover:border-gold/40">
+            <Users size={18} class="text-gold" />
+            <span class="flex-1 text-sm text-cream">Anggota</span>
+            <ArrowRight size={16} class="text-gold/70" />
+          </a>
+          <a href="/dashboard/keaktifan" class="surface flex items-center gap-3 p-4 transition-colors hover:border-gold/40">
+            <ClipboardCheck size={18} class="text-gold" />
+            <span class="flex-1 text-sm text-cream">Keaktifan</span>
+            <ArrowRight size={16} class="text-gold/70" />
+          </a>
+          <a href="/dashboard/berita" class="surface flex items-center gap-3 p-4 transition-colors hover:border-gold/40">
+            <Newspaper size={18} class="text-gold" />
+            <span class="flex-1 text-sm text-cream">Berita</span>
+            <ArrowRight size={16} class="text-gold/70" />
+          </a>
+          <a href="/dashboard/laporan" class="surface flex items-center gap-3 p-4 transition-colors hover:border-gold/40">
+            <Star size={18} class="text-gold" />
+            <span class="flex-1 text-sm text-cream">Laporan</span>
+            <ArrowRight size={16} class="text-gold/70" />
+          </a>
+        </div>
+      </>
+    ) : (
+      <>
+        {
+          myAnggota ? (
+            <div class="surface p-6">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                  <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft font-display text-2xl text-gold">
+                    {myAnggota.nama_lengkap.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div>
+                    <h2 class="font-display text-2xl font-semibold text-cream">
+                      {myAnggota.nama_lengkap}
+                    </h2>
+                    <p class="text-sm text-cream/60">
+                      {myAnggota.golongan ?? '-'} · {myAnggota.pangkalan ?? '-'}
+                    </p>
+                    <p class="mt-1 inline-flex items-center gap-1 text-xs text-success">
+                      <CircleCheck size={14} /> {myAnggota.status}
+                    </p>
+                  </div>
+                </div>
+                <div class="text-sm text-cream/60">
+                  <p>No. Telp: {myAnggota.no_telp ?? '-'}</p>
+                  <p>Tahun masuk: {myAnggota.tahun_masuk ?? '-'}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div class="surface p-6 text-sm text-muted">
+              Data keanggotaan Anda belum ditautkan oleh pengurus. Silakan hubungi admin.
+            </div>
+          )
+        }
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+          <StatCard label="Total Poin" value={myPoin} icon={Star} hint="poin Anda" />
+          <StatCard label="Kehadiran" value={myHadir} icon={ClipboardCheck} hint="kegiatan dihadiri" />
+          <StatCard label="Penghargaan" value={myPenghargaan.length} icon={Trophy} hint="diraih" />
+        </div>
+
+        <div class="mt-6 surface p-5">
+          <h2 class="font-display text-lg font-semibold text-cream">Penghargaan Terbaru</h2>
+          <div class="mt-4 space-y-3">
+            {myPenghargaan.length === 0 && <p class="text-sm text-muted">Belum ada penghargaan.</p>}
+            {myPenghargaan.slice(0, 5).map((p) => (
+              <div class="flex items-center justify-between rounded-lg border border-gold/10 bg-brand/30 px-3 py-2.5">
+                <div>
+                  <p class="text-sm text-cream">{p.nama}</p>
+                  <p class="text-xs text-muted">{p.tingkat ?? '-'}</p>
+                </div>
+                <span class="text-xs text-gold/70">{formatDate(p.tanggal)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    )
+  }
+</DashboardLayout>

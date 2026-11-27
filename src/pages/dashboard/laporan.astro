@@ -1,0 +1,104 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import StatCard from '../../components/StatCard.astro';
+import type { Anggota, Keaktifan, Penghargaan, Poin } from '../../lib/types';
+import { Users, Star, ClipboardCheck, Trophy, Download } from '@lucide/astro';
+
+const { supabase, profile } = Astro.locals;
+const isAdmin = profile?.role === 'admin';
+
+const [{ data: anggotaData }, { data: poinData }, { data: keaktifanData }, { data: penghargaanData }] =
+  await Promise.all([
+    supabase.from('anggota').select('*').order('nama_lengkap'),
+    supabase.from('poin').select('*'),
+    supabase.from('keaktifan').select('*'),
+    supabase.from('penghargaan').select('*'),
+  ]);
+
+const anggota = (anggotaData as Anggota[] | null) ?? [];
+const poin = (poinData as Poin[] | null) ?? [];
+const keaktifan = (keaktifanData as Keaktifan[] | null) ?? [];
+const penghargaan = (penghargaanData as Penghargaan[] | null) ?? [];
+
+const poinMap = new Map<string, number>();
+poin.forEach((p) => poinMap.set(p.anggota_id, (poinMap.get(p.anggota_id) ?? 0) + p.jumlah));
+
+const hadirMap = new Map<string, number>();
+keaktifan.forEach((k) => {
+  if (k.status_hadir === 'Hadir') hadirMap.set(k.anggota_id, (hadirMap.get(k.anggota_id) ?? 0) + 1);
+});
+
+const penghargaanMap = new Map<string, number>();
+penghargaan.forEach((p) =>
+  penghargaanMap.set(p.anggota_id, (penghargaanMap.get(p.anggota_id) ?? 0) + 1)
+);
+
+const totalPoin = poin.reduce((s, p) => s + p.jumlah, 0);
+const totalHadir = keaktifan.filter((k) => k.status_hadir === 'Hadir').length;
+
+const rows = anggota.map((a) => ({
+  ...a,
+  totalPoin: poinMap.get(a.id) ?? 0,
+  totalHadir: hadirMap.get(a.id) ?? 0,
+  totalPenghargaan: penghargaanMap.get(a.id) ?? 0,
+}));
+---
+
+<DashboardLayout title="Laporan" active="laporan" subtitle="Rekapitulasi data anggota dan aktivitas">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <StatCard label="Anggota" value={anggota.length} icon={Users} hint="total data" />
+    <StatCard label="Total Poin" value={totalPoin} icon={Star} hint="seluruh anggota" />
+    <StatCard label="Total Kehadiran" value={totalHadir} icon={ClipboardCheck} hint="catatan hadir" />
+    <StatCard label="Penghargaan" value={penghargaan.length} icon={Trophy} hint="diberikan" />
+  </div>
+
+  <div class="surface mt-6 overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
+      <h2 class="font-display text-lg font-semibold text-cream">Rekap per Anggota</h2>
+      {
+        isAdmin && (
+          <a href="/api/laporan.csv" class="btn-ghost text-xs">
+            <Download size={14} /> Export CSV
+          </a>
+        )
+      }
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase tracking-wide text-muted">
+          <tr class="border-b border-gold/10">
+            <th class="px-5 py-3">Nama</th>
+            <th class="px-5 py-3">Golongan</th>
+            <th class="px-5 py-3">Pangkalan</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3 text-right">Poin</th>
+            <th class="px-5 py-3 text-right">Hadir</th>
+            <th class="px-5 py-3 text-right">Penghargaan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.length === 0 && (
+              <tr>
+                <td colspan="7" class="px-5 py-10 text-center text-muted">
+                  Belum ada data.
+                </td>
+              </tr>
+            )
+          }
+          {rows.map((r) => (
+            <tr class="border-b border-gold/5 hover:bg-white/2">
+              <td class="px-5 py-3 text-cream">{r.nama_lengkap}</td>
+              <td class="px-5 py-3 text-cream/70">{r.golongan ?? '-'}</td>
+              <td class="px-5 py-3 text-cream/70">{r.pangkalan ?? '-'}</td>
+              <td class="px-5 py-3 text-cream/70">{r.status}</td>
+              <td class="px-5 py-3 text-right text-gold">{r.totalPoin}</td>
+              <td class="px-5 py-3 text-right text-cream/70">{r.totalHadir}</td>
+              <td class="px-5 py-3 text-right text-cream/70">{r.totalPenghargaan}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</DashboardLayout>

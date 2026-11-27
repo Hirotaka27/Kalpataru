@@ -1,0 +1,21 @@
+---
+import { Info, CircleCheck, CircleX } from '@lucide/astro';
+
+interface Props {
+  type?: 'success' | 'error' | 'info';
+  message: string;
+}
+
+const { type = 'info', message } = Astro.props;
+const styles = {
+  success: 'border-success/40 bg-success/10 text-success',
+  error: 'border-danger/40 bg-danger/10 text-danger',
+  info: 'border-gold/30 bg-gold/10 text-gold-light',
+};
+const Icon = type === 'success' ? CircleCheck : type === 'error' ? CircleX : Info;
+---
+
+<div class:list={['mb-5 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm', styles[type]]}>
+  <Icon size={18} class="mt-0.5 shrink-0" />
+  <span>{message}</span>
+</div>

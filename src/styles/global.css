@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand: #1d2e28;
+  --color-brand-mid: #223a32;
+  --color-brand-light: #2a443b;
+  --color-brand-soft: #34564a;
+  --color-gold: #d4af37;
+  --color-gold-light: #e5c97b;
+  --color-gold-dark: #a8842a;
+  --color-cream: #ffffff;
+  --color-ink: #16201c;
+  --color-muted: #9db3a8;
+  --color-danger: #c0563f;
+  --color-success: #4f9d6f;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', ui-serif, Georgia, serif;
+
+  --radius-card: 1rem;
+  --shadow-soft: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-brand);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .surface {
+    background-color: color-mix(in srgb, var(--color-brand-mid) 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 14%, transparent);
+    border-radius: var(--radius-card);
+  }
+
+  .gold-rule {
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+    height: 1px;
+  }
+
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+    color: var(--color-ink);
+    font-weight: 600;
+    padding: 0.625rem 1.15rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 10px 24px -12px rgba(212, 175, 55, 0.7);
+  }
+
+  .btn-gold:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+    color: var(--color-cream);
+    padding: 0.625rem 1.15rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-ghost:hover {
+    background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand) 70%, #000 8%);
+    color: var(--color-cream);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .field:focus {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold) 25%, transparent);
+  }
+
+  .field option {
+    background: var(--color-brand);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.35rem;
+  }
+}
