@@ -1,6 +1,6 @@
-# Saka Kalpataru
+# Kak Semar
 
-Website publik + panel anggota Pramuka Saka Kalpataru. Dibangun dengan **Astro 7**, **Tailwind CSS v4**, **Supabase**, dan **Vercel**.
+**Kak Semar** adalah aplikasi portal resmi **Saka Kalpataru** — website publik + panel anggota Pramuka Saka Kalpataru. Dibangun dengan **Astro 7**, **Tailwind CSS v4**, **Supabase**, dan **Vercel**.
 
 ## Fitur
 
@@ -10,7 +10,7 @@ Website publik + panel anggota Pramuka Saka Kalpataru. Dibangun dengan **Astro 7
 - **Login anggota/admin** — Supabase Auth dengan proteksi middleware.
 - **Dashboard** — ringkasan statistik (admin) atau ringkasan pribadi (anggota).
 - **Manajemen** — Anggota, Jadwal, Keaktifan, Poin, Penghargaan, Berita, Laporan (export CSV), Konfigurasi.
-- **Tema** — emerald `#1D2E28` dengan aksen gold `#D4AF37`.
+- **Tema** — dominan putih, dengan navbar/sidebar emerald `#1D2E28` dan aksen gold `#D4AF37`.
 
 ## Prasyarat
 

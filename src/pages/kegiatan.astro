@@ -12,7 +12,7 @@ const { data } = await Astro.locals.supabase
 const kegiatan = (data as Kegiatan[] | null) ?? [];
 ---
 
-<Layout title="Kegiatan · Saka Kalpataru">
+<Layout title="Kegiatan · Kak Semar">
   <section class="mx-auto max-w-6xl px-5 py-16">
     <p class="text-xs uppercase tracking-[0.25em] text-gold/80">Agenda</p>
     <h1 class="mt-3 font-display text-4xl font-semibold text-cream">Jadwal Kegiatan</h1>
@@ -28,7 +28,7 @@ const kegiatan = (data as Kegiatan[] | null) ?? [];
       ) : (
         <div class="mt-10 space-y-4">
           {kegiatan.map((item) => (
-            <div class="surface flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
+            <div class="surface flex flex-col gap-4 p-6 transition-all hover:-translate-y-0.5 hover:border-gold/40 md:flex-row md:items-center md:justify-between">
               <div class="flex items-start gap-5">
                 <div class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-gold/10 text-gold">
                   <span class="font-display text-2xl font-semibold leading-none">

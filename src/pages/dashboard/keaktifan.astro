@@ -40,7 +40,7 @@ const keaktifan = (keaktifanData as KeaktifanRow[] | null) ?? [];
 
   {
     isAdmin && (
-      <div class="surface mb-6 p-5">
+      <div class="surface order-2 mt-6 p-5">
         <h2 class="font-display text-lg font-semibold text-cream">Catat Kehadiran</h2>
         <p class="mt-1 text-xs text-muted">
           Memilih anggota & kegiatan yang sama akan memperbarui catatan sebelumnya.
@@ -87,7 +87,7 @@ const keaktifan = (keaktifanData as KeaktifanRow[] | null) ?? [];
     )
   }
 
-  <div class="surface overflow-hidden">
+  <div class="surface order-1 overflow-hidden">
     <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
       <h2 class="font-display text-lg font-semibold text-cream">Riwayat Keaktifan</h2>
       <span class="text-xs text-muted">{keaktifan.length} catatan</span>

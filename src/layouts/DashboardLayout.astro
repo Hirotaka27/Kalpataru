@@ -31,14 +31,14 @@ const today = new Date().toLocaleDateString('id-ID', {
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>{title} · Saka Kalpataru</title>
+    <title>{title} · Kak Semar</title>
   </head>
   <body class="min-h-screen bg-brand">
     <Sidebar active={active} />
 
     <div class="lg:pl-64">
       <header
-        class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold/12 bg-brand/85 px-5 py-4 backdrop-blur-md"
+        class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold/20 bg-gradient-to-r from-brand to-brand-mid px-4 py-3.5 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.9)] sm:px-6"
       >
         <div class="flex items-center gap-3">
           <button
@@ -59,8 +59,10 @@ const today = new Date().toLocaleDateString('id-ID', {
         </div>
       </header>
 
-      <main class="mx-auto max-w-6xl px-5 py-6">
-        <slot />
+      <main class="min-h-[calc(100vh-4.5rem)] bg-white">
+        <div class="dashboard-content mx-auto flex max-w-6xl flex-col px-4 py-6 sm:px-6">
+          <slot />
+        </div>
       </main>
     </div>
 

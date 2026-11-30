@@ -19,7 +19,7 @@ const editing = editId ? berita.find((b) => b.id === editId) ?? null : null;
   {ok && <Alert type="success" message={ok} />}
   {error && <Alert type="error" message={error} />}
 
-  <div class="surface mb-6 p-5">
+  <div id="form" class="surface order-2 mt-6 p-5">
     <div class="flex items-center justify-between">
       <h2 class="font-display text-lg font-semibold text-cream">
         {editing ? 'Edit Berita' : 'Tulis Berita'}
@@ -76,7 +76,7 @@ const editing = editId ? berita.find((b) => b.id === editId) ?? null : null;
     </form>
   </div>
 
-  <div class="surface overflow-hidden">
+  <div class="surface order-1 overflow-hidden">
     <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
       <h2 class="font-display text-lg font-semibold text-cream">Daftar Berita</h2>
       <span class="text-xs text-muted">{berita.length} berita</span>
@@ -126,7 +126,7 @@ const editing = editId ? berita.find((b) => b.id === editId) ?? null : null;
               <td class="px-5 py-3">
                 <div class="flex items-center justify-end gap-2">
                   <a
-                    href={`/dashboard/berita?edit=${b.id}`}
+                    href={`/dashboard/berita?edit=${b.id}#form`}
                     class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                     aria-label="Edit"
                   >

@@ -31,16 +31,16 @@ const deskripsi = config.deskripsi || 'Saka Kalpataru adalah Satuan Karya Pramuk
 ---
 
 <Layout transparent>
-  <section class="relative overflow-hidden">
+  <section class="relative overflow-hidden border-b border-line bg-gradient-to-b from-[#f4f9f5] via-white to-white">
     <div class="pointer-events-none absolute inset-0">
       <div class="absolute -left-32 top-10 h-96 w-96 rounded-full bg-gold/10 blur-3xl"></div>
-      <div class="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-soft/40 blur-3xl"></div>
+      <div class="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-soft/10 blur-3xl"></div>
     </div>
 
     <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28">
       <div>
         <span class="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs uppercase tracking-[0.2em] text-gold-light">
-          <Sparkles size={14} /> Pramuka Saka Kalpataru
+          <Sparkles size={14} /> Kak Semar · Saka Kalpataru
         </span>
         <h1 class="mt-6 font-display text-5xl font-semibold leading-[1.05] text-cream md:text-6xl">
           {tagline.split(',')[0]},
@@ -89,21 +89,21 @@ const deskripsi = config.deskripsi || 'Saka Kalpataru adalah Satuan Karya Pramuk
 
   <section id="tentang" class="mx-auto max-w-6xl px-5 py-16">
     <div class="grid gap-6 md:grid-cols-3">
-      <div class="surface p-6">
+      <div class="surface p-6 transition-all hover:-translate-y-1 hover:border-gold/40">
         <Users size={26} class="text-gold" />
         <h3 class="mt-4 font-display text-xl font-semibold text-cream">Keanggotaan</h3>
         <p class="mt-2 text-sm leading-relaxed text-cream/60">
           Wadah pembinaan anggota Pramuka dari berbagai golongan untuk tumbuh bersama.
         </p>
       </div>
-      <div class="surface p-6">
+      <div class="surface p-6 transition-all hover:-translate-y-1 hover:border-gold/40">
         <Leaf size={26} class="text-gold" />
         <h3 class="mt-4 font-display text-xl font-semibold text-cream">Peduli Lingkungan</h3>
         <p class="mt-2 text-sm leading-relaxed text-cream/60">
           Kegiatan konservasi, penghijauan, dan edukasi lingkungan hidup.
         </p>
       </div>
-      <div class="surface p-6">
+      <div class="surface p-6 transition-all hover:-translate-y-1 hover:border-gold/40">
         <Sparkles size={26} class="text-gold" />
         <h3 class="mt-4 font-display text-xl font-semibold text-cream">Prestasi</h3>
         <p class="mt-2 text-sm leading-relaxed text-cream/60">
@@ -136,7 +136,7 @@ const deskripsi = config.deskripsi || 'Saka Kalpataru adalah Satuan Karya Pramuk
               href={`/berita/${item.slug}`}
               class="group surface overflow-hidden transition-transform hover:-translate-y-1"
             >
-              <div class="h-36 w-full bg-brand-soft/40">
+              <div class="h-36 w-full bg-gradient-to-br from-brand/5 to-gold/10">
                 {item.cover_url && (
                   <img src={item.cover_url} alt={item.judul} class="h-full w-full object-cover" />
                 )}

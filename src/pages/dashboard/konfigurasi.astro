@@ -30,6 +30,10 @@ const config = Object.fromEntries(
 
     <form method="POST" action="/api/konfigurasi" class="mt-6 grid gap-4 md:grid-cols-2">
       <div>
+        <label class="label">Nama Aplikasi</label>
+        <input name="nama_aplikasi" class="field" value={config.nama_aplikasi ?? 'Kak Semar'} />
+      </div>
+      <div>
         <label class="label">Nama Saka</label>
         <input name="nama_saka" class="field" value={config.nama_saka ?? ''} />
       </div>

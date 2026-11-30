@@ -1,4 +1,4 @@
-# Panduan Setup Supabase — Saka Kalpataru
+# Panduan Setup Supabase — Kak Semar (Saka Kalpataru)
 
 ## 1. Buat project baru
 1. Buka https://supabase.com dan login (gratis).

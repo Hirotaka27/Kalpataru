@@ -13,7 +13,7 @@ const { data } = await Astro.locals.supabase
 const berita = (data as Berita[] | null) ?? [];
 ---
 
-<Layout title="Berita · Saka Kalpataru">
+<Layout title="Berita · Kak Semar">
   <section class="mx-auto max-w-6xl px-5 py-16">
     <p class="text-xs uppercase tracking-[0.25em] text-gold/80">Informasi</p>
     <h1 class="mt-3 font-display text-4xl font-semibold text-cream">Berita Saka Kalpataru</h1>
@@ -31,9 +31,9 @@ const berita = (data as Berita[] | null) ?? [];
           {berita.map((item) => (
             <a
               href={`/berita/${item.slug}`}
-              class="group surface overflow-hidden transition-transform hover:-translate-y-1"
+              class="group surface overflow-hidden transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg"
             >
-              <div class="h-44 w-full bg-brand-soft/40">
+              <div class="h-44 w-full bg-gradient-to-br from-brand/5 to-gold/10">
                 {item.cover_url && (
                   <img src={item.cover_url} alt={item.judul} class="h-full w-full object-cover" />
                 )}

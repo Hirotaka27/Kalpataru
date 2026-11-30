@@ -6,6 +6,13 @@
 --   1. Ganti v_email, v_password, dan v_nama di bawah.
 --   2. Jalankan 0001_init.sql terlebih dahulu (tabel profiles harus ada).
 --   3. Password minimal 6 karakter.
+--
+-- CATATAN: cara PALING AMAN membuat akun adalah lewat
+--   Authentication > Users > Add user di dashboard Supabase,
+--   atau Admin API (auth.admin.createUser).
+--   Query SQL ini adalah alternatif; pastikan kolom token diisi '',
+--   jika tidak akan muncul "Database error querying schema" saat login.
+--   Bila sudah terlanjur, jalankan fix-auth-nulls.sql.
 -- =============================================================
 
 do $$
@@ -22,10 +29,16 @@ begin
   v_user_id := gen_random_uuid();
 
   -- 1) Buat user di auth.users
+  --    Kolom token WAJIB diisi '' (bukan NULL) agar Supabase Auth
+  --    tidak error "Database error querying schema" saat login.
   insert into auth.users (
     instance_id, id, aud, role, email, encrypted_password,
     email_confirmed_at, created_at, updated_at,
-    raw_app_meta_data, raw_user_meta_data
+    raw_app_meta_data, raw_user_meta_data,
+    confirmation_token, recovery_token, email_change,
+    email_change_token_new, email_change_token_current,
+    phone_change, phone_change_token, reauthentication_token,
+    email_change_confirm_status
   ) values (
     '00000000-0000-0000-0000-000000000000',
     v_user_id,
@@ -35,7 +48,11 @@ begin
     crypt(v_password, gen_salt('bf')),
     now(), now(), now(),
     jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email')),
-    jsonb_build_object('nama', v_nama)
+    jsonb_build_object('nama', v_nama),
+    '', '', '',
+    '', '',
+    '', '', '',
+    0
   );
 
   -- 2) Daftarkan identity email (wajib agar bisa login)

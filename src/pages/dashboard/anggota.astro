@@ -27,7 +27,7 @@ const isAdmin = Astro.locals.profile?.role === 'admin';
 
   {
     isAdmin && (
-      <div class="surface mb-6 p-5">
+      <div id="form" class="surface order-2 mt-6 p-5">
         <div class="flex items-center justify-between">
           <h2 class="font-display text-lg font-semibold text-cream">
             {editing ? 'Edit Anggota' : 'Tambah Anggota'}
@@ -150,7 +150,7 @@ const isAdmin = Astro.locals.profile?.role === 'admin';
     )
   }
 
-  <div class="surface overflow-hidden">
+  <div class="surface order-1 overflow-hidden">
     <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
       <h2 class="font-display text-lg font-semibold text-cream">Daftar Anggota</h2>
       <span class="text-xs text-muted">{anggota.length} anggota</span>
@@ -184,7 +184,7 @@ const isAdmin = Astro.locals.profile?.role === 'admin';
             <tr class="border-b border-gold/5 hover:bg-white/2">
               <td class="px-5 py-3">
                 <div class="flex items-center gap-2">
-                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-[11px] text-gold">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-[11px] font-semibold text-brand">
                     {a.nama_lengkap.slice(0, 2).toUpperCase()}
                   </span>
                   <span class="text-cream">{a.nama_lengkap}</span>
@@ -207,7 +207,7 @@ const isAdmin = Astro.locals.profile?.role === 'admin';
                 {isAdmin && (
                   <div class="flex items-center justify-end gap-2">
                     <a
-                      href={`/dashboard/anggota?edit=${a.id}`}
+                      href={`/dashboard/anggota?edit=${a.id}#form`}
                       class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                       aria-label="Edit"
                     >

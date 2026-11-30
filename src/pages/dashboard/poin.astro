@@ -48,7 +48,7 @@ const total = poinList.reduce((sum, p) => sum + p.jumlah, 0);
 
   {
     isAdmin && (
-      <div class="surface mb-6 p-5">
+      <div id="form" class="surface order-2 mt-6 p-5">
         <div class="flex items-center justify-between">
           <h2 class="font-display text-lg font-semibold text-cream">
             {editing ? 'Edit Poin' : 'Tambah Poin'}
@@ -108,7 +108,7 @@ const total = poinList.reduce((sum, p) => sum + p.jumlah, 0);
     )
   }
 
-  <div class="surface overflow-hidden">
+  <div class="surface order-1 overflow-hidden">
     <div class="border-b border-gold/10 px-5 py-4">
       <h2 class="font-display text-lg font-semibold text-cream">Riwayat Poin</h2>
     </div>
@@ -147,7 +147,7 @@ const total = poinList.reduce((sum, p) => sum + p.jumlah, 0);
                 <td class="px-5 py-3">
                   <div class="flex items-center justify-end gap-2">
                     <a
-                      href={`/dashboard/poin?edit=${p.id}`}
+                      href={`/dashboard/poin?edit=${p.id}#form`}
                       class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                       aria-label="Edit"
                     >

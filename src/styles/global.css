@@ -11,24 +11,27 @@
   --color-cream: #ffffff;
   --color-ink: #16201c;
   --color-muted: #9db3a8;
+  --color-line: #e4e9e3;
+  --color-surface: #ffffff;
   --color-danger: #c0563f;
   --color-success: #4f9d6f;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Cormorant Garamond', ui-serif, Georgia, serif;
 
-  --radius-card: 1rem;
-  --shadow-soft: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
+  --radius-card: 1.1rem;
+  --shadow-soft: 0 24px 60px -32px rgba(29, 46, 40, 0.35);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
-    background-color: var(--color-brand);
-    color: var(--color-cream);
+    background-color: #ffffff;
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -47,9 +50,10 @@
 
 @layer components {
   .surface {
-    background-color: color-mix(in srgb, var(--color-brand-mid) 90%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-gold) 14%, transparent);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
   }
 
   .gold-rule {
@@ -95,21 +99,27 @@
   .field {
     width: 100%;
     border-radius: 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
-    background: color-mix(in srgb, var(--color-brand) 70%, #000 8%);
-    color: var(--color-cream);
+    border: 1px solid #dbe3db;
+    background: #ffffff;
+    color: var(--color-ink);
     padding: 0.6rem 0.8rem;
     font-size: 0.9rem;
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .field::placeholder {
+    color: #97a99f;
   }
 
   .field:focus {
     border-color: var(--color-gold);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 18%, transparent);
   }
 
   .field option {
-    background: var(--color-brand);
+    background: #ffffff;
+    color: var(--color-ink);
   }
 
   .label {
@@ -117,7 +127,58 @@
     font-size: 0.78rem;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: #5c7268;
     margin-bottom: 0.35rem;
   }
+}
+
+/* ---------- Light content areas (dashboard & public) ---------- */
+.dashboard-content,
+.site-content {
+  --color-cream: #1d2e28;
+  --color-muted: #5c7268;
+  --color-gold: #b08a24;
+  --color-gold-light: #c9a13a;
+  color: var(--color-cream);
+}
+
+.dashboard-content .surface,
+.site-content .surface {
+  background-color: #ffffff;
+  border-color: #e4e9e3;
+  box-shadow: 0 16px 40px -32px rgba(29, 46, 40, 0.55);
+}
+
+.dashboard-content thead,
+.site-content thead {
+  background-color: #f7faf8;
+}
+
+.dashboard-content th,
+.site-content th {
+  font-weight: 600;
+}
+
+.dashboard-content tbody tr:hover,
+.site-content tbody tr:hover {
+  background-color: #f4f7f3;
+}
+
+/* ---------- Small helpers ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a8842a;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.6rem;
+  height: 1px;
+  background: #d4af37;
 }

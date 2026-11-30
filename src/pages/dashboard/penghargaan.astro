@@ -36,7 +36,7 @@ const TINGKAT = ['Saka', 'Cabang', 'Daerah', 'Nasional', 'Internasional'];
 
   {
     isAdmin && (
-      <div class="surface mb-6 p-5">
+      <div id="form" class="surface order-2 mt-6 p-5">
         <div class="flex items-center justify-between">
           <h2 class="font-display text-lg font-semibold text-cream">
             {editing ? 'Edit Penghargaan' : 'Tambah Penghargaan'}
@@ -100,7 +100,7 @@ const TINGKAT = ['Saka', 'Cabang', 'Daerah', 'Nasional', 'Internasional'];
     )
   }
 
-  <div class="surface overflow-hidden">
+  <div class="surface order-1 overflow-hidden">
     <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
       <h2 class="font-display text-lg font-semibold text-cream">Daftar Penghargaan</h2>
       <span class="text-xs text-muted">{daftar.length} penghargaan</span>
@@ -142,7 +142,7 @@ const TINGKAT = ['Saka', 'Cabang', 'Daerah', 'Nasional', 'Internasional'];
                 <td class="px-5 py-3">
                   <div class="flex items-center justify-end gap-2">
                     <a
-                      href={`/dashboard/penghargaan?edit=${p.id}`}
+                      href={`/dashboard/penghargaan?edit=${p.id}#form`}
                       class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                       aria-label="Edit"
                     >

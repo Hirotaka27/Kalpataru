@@ -273,6 +273,7 @@ create policy "konfigurasi_write_admin" on public.konfigurasi
 
 -- ---------- SEED KONFIGURASI ----------
 insert into public.konfigurasi (key, value) values
+  ('nama_aplikasi', 'Kak Semar'),
   ('nama_saka', 'Saka Kalpataru'),
   ('tagline', 'Berkarya untuk Bumi, Berbakti untuk Negeri'),
   ('deskripsi', 'Saka Kalpataru adalah Satuan Karya Pramuka yang bergerak di bidang lingkungan hidup dan kehutanan.'),
