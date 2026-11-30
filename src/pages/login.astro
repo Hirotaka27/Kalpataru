@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
 import { ShieldCheck, Leaf, ArrowLeft } from '@lucide/astro';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 const error = Astro.url.searchParams.get('error');
 const redirect = Astro.url.searchParams.get('redirect') ?? '/dashboard';
+const configured = isSupabaseConfigured();
 ---
 
 <!doctype html>
@@ -54,7 +56,16 @@ const redirect = Astro.url.searchParams.get('redirect') ?? '/dashboard';
           {
             error && (
               <div class="mt-5 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
-                {decodeURIComponent(error)}
+                {error}
+              </div>
+            )
+          }
+
+          {
+            !configured && (
+              <div class="mt-5 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold-light">
+                Supabase belum dikonfigurasi. Isi <code>PUBLIC_SUPABASE_URL</code> dan{' '}
+                <code>PUBLIC_SUPABASE_ANON_KEY</code> di file <code>.env</code>, lalu restart dev server.
               </div>
             )
           }

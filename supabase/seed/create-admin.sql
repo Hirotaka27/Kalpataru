@@ -70,3 +70,21 @@ end $$;
 -- update public.profiles
 -- set role = 'admin'
 -- where email = 'admin@kaksemar.id';
+
+
+-- =============================================================
+-- Query cadangan: reset password user yang SUDAH ada
+-- Ganti email + password, lalu jalankan.
+-- =============================================================
+-- update auth.users
+-- set encrypted_password = crypt('PasswordBaru123!', gen_salt('bf')),
+--     updated_at = now()
+-- where email = 'admin@kaksemar.id';
+
+
+-- =============================================================
+-- Query: lihat daftar akun (email, nama, role) — TANPA password
+-- =============================================================
+-- select id, email, nama, role, last_sign_in_at, created_at
+-- from public.user_accounts
+-- order by created_at desc;
