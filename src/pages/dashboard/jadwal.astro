@@ -2,14 +2,12 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import Alert from '../../components/Alert.astro';
 import { formatDateTime } from '../../lib/utils';
-import { STATUS_KEGIATAN } from '../../lib/types';
 import type { Kegiatan } from '../../lib/types';
 import { Plus, Pencil, Trash } from '@lucide/astro';
 
 const { supabase } = Astro.locals;
 const ok = Astro.url.searchParams.get('ok');
 const error = Astro.url.searchParams.get('error');
-const editId = Astro.url.searchParams.get('edit');
 
 const { data } = await supabase
   .from('kegiatan')
@@ -17,93 +15,27 @@ const { data } = await supabase
   .order('tanggal_mulai', { ascending: false });
 
 const kegiatan = (data as Kegiatan[] | null) ?? [];
-const editing = editId ? kegiatan.find((k) => k.id === editId) ?? null : null;
 const isAdmin = Astro.locals.profile?.role === 'admin';
-
-function toLocalInput(value: string | null): string {
-  if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 ---
 
 <DashboardLayout title="Jadwal" active="jadwal" subtitle="Agenda dan kegiatan Saka Kalpataru">
   {ok && <Alert type="success" message={ok} />}
   {error && <Alert type="error" message={error} />}
 
-  {
-    isAdmin && (
-      <div id="form" class="surface order-2 mt-6 p-5">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-lg font-semibold text-cream">
-            {editing ? 'Edit Kegiatan' : 'Tambah Kegiatan'}
-          </h2>
-          {editing && (
-            <a href="/dashboard/jadwal" class="text-xs text-gold hover:text-gold-light">
-              Batal edit
-            </a>
-          )}
-        </div>
-
-        <form method="POST" action="/api/kegiatan" class="mt-4 grid gap-4 md:grid-cols-2">
-          <input type="hidden" name="action" value={editing ? 'update' : 'create'} />
-          {editing && <input type="hidden" name="id" value={editing.id} />}
-
-          <div>
-            <label class="label">Nama Kegiatan *</label>
-            <input name="nama" required class="field" value={editing?.nama ?? ''} />
-          </div>
-          <div>
-            <label class="label">Lokasi</label>
-            <input name="lokasi" class="field" value={editing?.lokasi ?? ''} />
-          </div>
-          <div>
-            <label class="label">Tanggal Mulai</label>
-            <input
-              type="datetime-local"
-              name="tanggal_mulai"
-              class="field"
-              value={toLocalInput(editing?.tanggal_mulai ?? null)}
-            />
-          </div>
-          <div>
-            <label class="label">Tanggal Selesai</label>
-            <input
-              type="datetime-local"
-              name="tanggal_selesai"
-              class="field"
-              value={toLocalInput(editing?.tanggal_selesai ?? null)}
-            />
-          </div>
-          <div class="md:col-span-2">
-            <label class="label">Deskripsi</label>
-            <textarea name="deskripsi" rows="3" class="field">{editing?.deskripsi ?? ''}</textarea>
-          </div>
-          <div>
-            <label class="label">Status</label>
-            <select name="status" class="field">
-              {STATUS_KEGIATAN.map((s) => (
-                <option value={s} selected={(editing?.status ?? 'Akan Datang') === s}>{s}</option>
-              ))}
-            </select>
-          </div>
-          <div class="md:col-span-2">
-            <button type="submit" class="btn-gold">
-              {editing ? <Pencil size={16} /> : <Plus size={16} />}
-              {editing ? 'Simpan Perubahan' : 'Tambah Kegiatan'}
-            </button>
-          </div>
-        </form>
+  <div class="surface overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-cream">Daftar Kegiatan</h2>
+        <p class="text-xs text-muted">{kegiatan.length} kegiatan</p>
       </div>
-    )
-  }
-
-  <div class="surface order-1 overflow-hidden">
-    <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
-      <h2 class="font-display text-lg font-semibold text-cream">Daftar Kegiatan</h2>
-      <span class="text-xs text-muted">{kegiatan.length} kegiatan</span>
+      {isAdmin && (
+        <a
+          href="/dashboard/jadwal/tambah"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-gold/30 px-3 py-1.5 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
+        >
+          <Plus size={14} /> Tambah Jadwal
+        </a>
+      )}
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
@@ -143,7 +75,7 @@ function toLocalInput(value: string | null): string {
                 {isAdmin && (
                   <div class="flex items-center justify-end gap-2">
                     <a
-                      href={`/dashboard/jadwal?edit=${k.id}#form`}
+                      href={`/dashboard/jadwal/tambah?edit=${k.id}`}
                       class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                       aria-label="Edit"
                     >

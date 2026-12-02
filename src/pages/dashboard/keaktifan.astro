@@ -1,8 +1,6 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import Alert from '../../components/Alert.astro';
-import { STATUS_HADIR } from '../../lib/types';
-import type { Anggota, Kegiatan } from '../../lib/types';
 import { Plus, Trash } from '@lucide/astro';
 
 const { supabase } = Astro.locals;
@@ -20,17 +18,11 @@ interface KeaktifanRow {
   kegiatan: { nama: string; tanggal_mulai: string | null } | null;
 }
 
-const [{ data: anggotaData }, { data: kegiatanData }, { data: keaktifanData }] = await Promise.all([
-  supabase.from('anggota').select('*').order('nama_lengkap'),
-  supabase.from('kegiatan').select('*').order('tanggal_mulai', { ascending: false }),
-  supabase
-    .from('keaktifan')
-    .select('*, anggota(nama_lengkap), kegiatan(nama, tanggal_mulai)')
-    .order('created_at', { ascending: false }),
-]);
+const { data: keaktifanData } = await supabase
+  .from('keaktifan')
+  .select('*, anggota(nama_lengkap), kegiatan(nama, tanggal_mulai)')
+  .order('created_at', { ascending: false });
 
-const anggota = (anggotaData as Anggota[] | null) ?? [];
-const kegiatan = (kegiatanData as Kegiatan[] | null) ?? [];
 const keaktifan = (keaktifanData as KeaktifanRow[] | null) ?? [];
 ---
 
@@ -38,59 +30,20 @@ const keaktifan = (keaktifanData as KeaktifanRow[] | null) ?? [];
   {ok && <Alert type="success" message={ok} />}
   {error && <Alert type="error" message={error} />}
 
-  {
-    isAdmin && (
-      <div class="surface order-2 mt-6 p-5">
-        <h2 class="font-display text-lg font-semibold text-cream">Catat Kehadiran</h2>
-        <p class="mt-1 text-xs text-muted">
-          Memilih anggota & kegiatan yang sama akan memperbarui catatan sebelumnya.
-        </p>
-        <form method="POST" action="/api/keaktifan" class="mt-4 grid gap-4 md:grid-cols-2">
-          <input type="hidden" name="action" value="save" />
-          <div>
-            <label class="label">Anggota *</label>
-            <select name="anggota_id" required class="field">
-              <option value="">Pilih anggota</option>
-              {anggota.map((a) => (
-                <option value={a.id}>{a.nama_lengkap}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label class="label">Kegiatan *</label>
-            <select name="kegiatan_id" required class="field">
-              <option value="">Pilih kegiatan</option>
-              {kegiatan.map((k) => (
-                <option value={k.id}>{k.nama}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label class="label">Status Kehadiran</label>
-            <select name="status_hadir" class="field">
-              {STATUS_HADIR.map((s) => (
-                <option value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label class="label">Catatan</label>
-            <input name="catatan" class="field" placeholder="Opsional" />
-          </div>
-          <div class="md:col-span-2">
-            <button type="submit" class="btn-gold">
-              <Plus size={16} /> Simpan Kehadiran
-            </button>
-          </div>
-        </form>
+  <div class="surface overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-cream">Riwayat Keaktifan</h2>
+        <p class="text-xs text-muted">{keaktifan.length} catatan</p>
       </div>
-    )
-  }
-
-  <div class="surface order-1 overflow-hidden">
-    <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
-      <h2 class="font-display text-lg font-semibold text-cream">Riwayat Keaktifan</h2>
-      <span class="text-xs text-muted">{keaktifan.length} catatan</span>
+      {isAdmin && (
+        <a
+          href="/dashboard/keaktifan/tambah"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-gold/30 px-3 py-1.5 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
+        >
+          <Plus size={14} /> Catat Keaktifan
+        </a>
+      )}
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">

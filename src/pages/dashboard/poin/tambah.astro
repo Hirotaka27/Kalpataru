@@ -1,0 +1,93 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import type { Anggota, Poin } from '../../../lib/types';
+import { Plus, Pencil, ArrowLeft } from '@lucide/astro';
+
+const { supabase, profile } = Astro.locals;
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/dashboard/poin?error=Akses%20ditolak');
+}
+
+const editId = Astro.url.searchParams.get('edit');
+let editing: Poin | null = null;
+
+if (editId) {
+  const { data } = await supabase.from('poin').select('*').eq('id', editId).maybeSingle();
+  editing = (data as Poin | null) ?? null;
+}
+
+const { data: anggotaData } = await supabase.from('anggota').select('*').order('nama_lengkap');
+const anggota = (anggotaData as Anggota[] | null) ?? [];
+---
+
+<DashboardLayout
+  title={editing ? 'Edit Poin' : 'Tambah Poin'}
+  active="poin"
+  subtitle={editing ? 'Perbarui catatan poin' : 'Catat poin anggota baru'}
+>
+  <div class="surface mx-auto w-full max-w-3xl overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-cream">
+          {editing ? 'Edit Poin' : 'Tambah Poin'}
+        </h2>
+        <p class="text-xs text-muted">
+          {editing ? 'Ubah catatan lalu simpan perubahan.' : 'Isi poin untuk anggota.'}
+        </p>
+      </div>
+      <a
+        href="/dashboard/poin"
+        class="inline-flex items-center gap-1.5 text-xs text-gold transition-colors hover:text-gold-light"
+      >
+        <ArrowLeft size={14} /> Kembali
+      </a>
+    </div>
+
+    <form method="POST" action="/api/poin" class="grid gap-4 p-5 md:grid-cols-2">
+      <input type="hidden" name="action" value={editing ? 'update' : 'create'} />
+      {editing && <input type="hidden" name="id" value={editing.id} />}
+      <div>
+        <label class="label">Anggota *</label>
+        <select name="anggota_id" required class="field">
+          <option value="">Pilih anggota</option>
+          {anggota.map((a) => (
+            <option value={a.id} selected={editing?.anggota_id === a.id}>
+              {a.nama_lengkap}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label">Jumlah Poin</label>
+          <input type="number" name="jumlah" class="field" value={editing?.jumlah ?? 0} />
+        </div>
+        <div>
+          <label class="label">Tanggal</label>
+          <input
+            type="date"
+            name="tanggal"
+            class="field"
+            value={editing?.tanggal ?? new Date().toISOString().slice(0, 10)}
+          />
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="label">Keterangan</label>
+        <input
+          name="keterangan"
+          class="field"
+          placeholder="Contoh: Ikut bakti lingkungan"
+          value={editing?.keterangan ?? ''}
+        />
+      </div>
+      <div class="flex items-center gap-3 md:col-span-2">
+        <button type="submit" class="btn-gold">
+          {editing ? <Pencil size={16} /> : <Plus size={16} />}
+          {editing ? 'Simpan Perubahan' : 'Tambah Poin'}
+        </button>
+        <a href="/dashboard/poin" class="text-sm text-muted transition-colors hover:text-gold">Batal</a>
+      </div>
+    </form>
+  </div>
+</DashboardLayout>

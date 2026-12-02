@@ -1,0 +1,82 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import { STATUS_HADIR } from '../../../lib/types';
+import type { Anggota, Kegiatan } from '../../../lib/types';
+import { Plus, ArrowLeft } from '@lucide/astro';
+
+const { supabase, profile } = Astro.locals;
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/dashboard/keaktifan?error=Akses%20ditolak');
+}
+
+const [{ data: anggotaData }, { data: kegiatanData }] = await Promise.all([
+  supabase.from('anggota').select('*').order('nama_lengkap'),
+  supabase.from('kegiatan').select('*').order('tanggal_mulai', { ascending: false }),
+]);
+
+const anggota = (anggotaData as Anggota[] | null) ?? [];
+const kegiatan = (kegiatanData as Kegiatan[] | null) ?? [];
+---
+
+<DashboardLayout
+  title="Catat Keaktifan"
+  active="keaktifan"
+  subtitle="Catat kehadiran anggota pada kegiatan"
+>
+  <div class="surface mx-auto w-full max-w-3xl overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
+      <div>
+        <h2 class="font-display text-lg font-semibold text-cream">Catat Kehadiran</h2>
+        <p class="text-xs text-muted">
+          Memilih anggota & kegiatan yang sama akan memperbarui catatan sebelumnya.
+        </p>
+      </div>
+      <a
+        href="/dashboard/keaktifan"
+        class="inline-flex items-center gap-1.5 text-xs text-gold transition-colors hover:text-gold-light"
+      >
+        <ArrowLeft size={14} /> Kembali
+      </a>
+    </div>
+
+    <form method="POST" action="/api/keaktifan" class="grid gap-4 p-5 md:grid-cols-2">
+      <input type="hidden" name="action" value="save" />
+      <div>
+        <label class="label">Anggota *</label>
+        <select name="anggota_id" required class="field">
+          <option value="">Pilih anggota</option>
+          {anggota.map((a) => (
+            <option value={a.id}>{a.nama_lengkap}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="label">Kegiatan *</label>
+        <select name="kegiatan_id" required class="field">
+          <option value="">Pilih kegiatan</option>
+          {kegiatan.map((k) => (
+            <option value={k.id}>{k.nama}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="label">Status Kehadiran</label>
+        <select name="status_hadir" class="field">
+          {STATUS_HADIR.map((s) => (
+            <option value={s}>{s}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="label">Catatan</label>
+        <input name="catatan" class="field" placeholder="Opsional" />
+      </div>
+      <div class="flex items-center gap-3 md:col-span-2">
+        <button type="submit" class="btn-gold">
+          <Plus size={16} /> Simpan Kehadiran
+        </button>
+        <a href="/dashboard/keaktifan" class="text-sm text-muted transition-colors hover:text-gold">Batal</a>
+      </div>
+    </form>
+  </div>
+</DashboardLayout>

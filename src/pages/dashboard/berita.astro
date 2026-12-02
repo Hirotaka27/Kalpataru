@@ -8,78 +8,27 @@ import { Plus, Pencil, Trash, Newspaper } from '@lucide/astro';
 const { supabase } = Astro.locals;
 const ok = Astro.url.searchParams.get('ok');
 const error = Astro.url.searchParams.get('error');
-const editId = Astro.url.searchParams.get('edit');
 
 const { data } = await supabase.from('berita').select('*').order('created_at', { ascending: false });
 const berita = (data as Berita[] | null) ?? [];
-const editing = editId ? berita.find((b) => b.id === editId) ?? null : null;
 ---
 
 <DashboardLayout title="Berita" active="berita" subtitle="Kelola berita dan informasi publik">
   {ok && <Alert type="success" message={ok} />}
   {error && <Alert type="error" message={error} />}
 
-  <div id="form" class="surface order-2 mt-6 p-5">
-    <div class="flex items-center justify-between">
-      <h2 class="font-display text-lg font-semibold text-cream">
-        {editing ? 'Edit Berita' : 'Tulis Berita'}
-      </h2>
-      {editing && (
-        <a href="/dashboard/berita" class="text-xs text-gold hover:text-gold-light">Batal edit</a>
-      )}
-    </div>
-
-    <form method="POST" action="/api/berita" class="mt-4 grid gap-4 md:grid-cols-2">
-      <input type="hidden" name="action" value={editing ? 'update' : 'create'} />
-      {editing && <input type="hidden" name="id" value={editing.id} />}
-      <div class="md:col-span-2">
-        <label class="label">Judul *</label>
-        <input name="judul" required class="field" value={editing?.judul ?? ''} />
-      </div>
+  <div class="surface overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 px-5 py-4">
       <div>
-        <label class="label">Slug (opsional)</label>
-        <input name="slug" class="field" placeholder="otomatis dari judul" value={editing?.slug ?? ''} />
+        <h2 class="font-display text-lg font-semibold text-cream">Daftar Berita</h2>
+        <p class="text-xs text-muted">{berita.length} berita</p>
       </div>
-      <div>
-        <label class="label">Penulis</label>
-        <input name="penulis" class="field" value={editing?.penulis ?? ''} />
-      </div>
-      <div class="md:col-span-2">
-        <label class="label">Ringkasan</label>
-        <textarea name="ringkasan" rows="2" class="field">{editing?.ringkasan ?? ''}</textarea>
-      </div>
-      <div class="md:col-span-2">
-        <label class="label">Konten</label>
-        <textarea name="konten" rows="6" class="field">{editing?.konten ?? ''}</textarea>
-      </div>
-      <div>
-        <label class="label">URL Cover</label>
-        <input name="cover_url" class="field" value={editing?.cover_url ?? ''} />
-      </div>
-      <div class="flex items-end">
-        <label class="inline-flex items-center gap-2 text-sm text-cream/80">
-          <input
-            type="checkbox"
-            name="is_published"
-            class="h-4 w-4 accent-[#d4af37]"
-            checked={editing?.is_published ?? false}
-          />
-          Publikasikan
-        </label>
-      </div>
-      <div class="md:col-span-2">
-        <button type="submit" class="btn-gold">
-          {editing ? <Pencil size={16} /> : <Plus size={16} />}
-          {editing ? 'Simpan Perubahan' : 'Simpan Berita'}
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <div class="surface order-1 overflow-hidden">
-    <div class="flex items-center justify-between border-b border-gold/10 px-5 py-4">
-      <h2 class="font-display text-lg font-semibold text-cream">Daftar Berita</h2>
-      <span class="text-xs text-muted">{berita.length} berita</span>
+      <a
+        href="/dashboard/berita/tambah"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-gold/30 px-3 py-1.5 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
+      >
+        <Plus size={14} /> Tulis Berita
+      </a>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
@@ -126,7 +75,7 @@ const editing = editId ? berita.find((b) => b.id === editId) ?? null : null;
               <td class="px-5 py-3">
                 <div class="flex items-center justify-end gap-2">
                   <a
-                    href={`/dashboard/berita?edit=${b.id}#form`}
+                    href={`/dashboard/berita/tambah?edit=${b.id}`}
                     class="rounded-lg border border-gold/20 p-1.5 text-gold hover:bg-gold/10"
                     aria-label="Edit"
                   >
